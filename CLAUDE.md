@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Personal website for thorstensauter.dev. Right now the site is only a redirect to the GitHub profile. `src/staticwebapp.config.json` sends every path there with a 301 (the same pattern as the `westphalia-kn.de` repo). `src/index.html` is a meta-refresh fallback, and the Static Web Apps deployment requires it, so don't delete it. The plan is to grow it into a full personal website. There is no app build step: `src/` is uploaded as-is to Azure Static Web Apps with the Static Web Apps CLI pinned in `tools/swa-cli`.
+Personal website for thorstensauter.dev. Right now the site is only a redirect to the GitHub profile. `src/staticwebapp.config.json` sends every path there with a 302 (temporary on purpose: browsers cache a 301, which would keep sending visitors to GitHub once the real site is live). `src/index.html` is a meta-refresh fallback, and the Static Web Apps deployment requires it, so don't delete it. The plan is to grow it into a full personal website. There is no app build step: `src/` is uploaded as-is to Azure Static Web Apps with the Static Web Apps CLI pinned in `tools/swa-cli`.
 
 ## Layout
 

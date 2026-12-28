@@ -37,3 +37,13 @@ variable "cloudflare_zone_name" {
   type        = string
   description = "The Cloudflare zone name (domain) used to look up the zone ID."
 }
+
+variable "redirect_app_name" {
+  type        = string
+  description = "The application name used in the resource name of the Static Web App that redirects to the website."
+}
+
+variable "redirect_cloudflare_zone_name" {
+  type        = string
+  description = "The Cloudflare zone name (domain) that redirects to the website."
+}

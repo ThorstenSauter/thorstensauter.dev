@@ -14,7 +14,7 @@ Personal website for thorstensauter.dev: a static Astro site (TypeScript, Tailwi
 - `public/`: files copied to `dist/` unchanged, including `staticwebapp.config.json` (routing, 404 page, headers).
 - `redirect/`: content of the second Static Web App, which redirects thorstensauter.com to thorstensauter.dev.
 - `infra/production/`: Terraform root module for the single (production) environment.
-- `infra/.tflint.hcl`: TFLint config with the azurerm ruleset.
+- `infra/production/.tflint.hcl`: TFLint config with the azurerm ruleset. It has to be in the directory that the `INFRA_DIRECTORY` repository variable points to (`./infra/production`), because TFLint doesn't look in parent directories.
 - `pnpm-workspace.yaml`: pnpm overrides that force patched versions of transitive dependencies. Remove an entry once its parent package allows the patched version.
 - `tools/swa-cli/`: the pinned Static Web Apps CLI (with its `package-lock.json`) that the workflows deploy with.
 - `.github/workflows/`: CI/CD. Renovate (`.github/renovate.json`, which extends `ThorstenSauter/renovate-config`) opens most commits as dependency bumps for Terraform providers, TFLint plugins, the Static Web Apps CLI and action tags.
@@ -31,6 +31,8 @@ Personal website for thorstensauter.dev: a static Astro site (TypeScript, Tailwi
 - `src/lib/code-block.ts` adds the language and a copy button to code samples in Markdown. Add a label there when using a new language. Astro caches rendered posts, so restart the dev server with `pnpm dev --force` after changing it (`pnpm build` always ignores the cache).
 - The code is MIT licensed; the texts and the photo are not (see `README.md`).
 - `/.well-known/security.txt` points to GitHub's private vulnerability reporting. Each build sets its expiry date about a year ahead.
+- The RSS feed contains the full posts. `src/pages/rss.xml.ts` renders them and removes what only works on the site, such as the copy buttons.
+- The sitemap's `lastmod` comes from the `article:` dates in the built pages (`astro.config.mjs`), so only posts have one.
 - Search uses an index Pagefind writes after `astro build`, so it works in `pnpm preview` but not in `pnpm dev`. Only elements with `data-pagefind-body` are indexed.
 
 ## Infrastructure architecture
@@ -74,7 +76,7 @@ Infrastructure, from `infra/production`:
 terraform fmt -recursive
 terraform init -backend-config=<local>.conf   # or: terraform init -backend=false  (for validate only)
 terraform validate
-tflint --init && tflint --config ../.tflint.hcl
+tflint --init && tflint
 terraform plan
 ```
 

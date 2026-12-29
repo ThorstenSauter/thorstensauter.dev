@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import portrait from '../assets/thorsten-sauter.jpg';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { showDrafts, site } from '../lib/site';
@@ -20,12 +22,17 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, software de
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(`/og/${ogImage}.png`, Astro.site);
 
+const portraitImage = await getImage({ src: portrait, width: 416, format: 'jpg' });
+
 // Tells search engines who is behind the site and its posts (https://schema.org).
 const person = {
   '@type': 'Person',
   '@id': new URL('/#person', Astro.site),
   name: site.name,
   url: new URL('/', Astro.site),
+  image: new URL(portraitImage.src, Astro.site),
+  jobTitle: 'Software engineer',
+  knowsAbout: ['.NET', 'Azure', 'Terraform'],
   sameAs: [site.github, site.linkedin],
 };
 const structuredData = published

@@ -10,20 +10,11 @@ permissions:
   contents: read
 
 jobs:
+  # Separate from the deploy job, so the site's dependencies never run next to the deployment token.
   build:
-    name: "Build website and deploy preview environment"
-    # x64: the Static Web Apps CLI has no arm64 build (Azure/static-web-apps-cli#987).
+    name: Build website and check accessibility
     runs-on: ubuntu-26.04
-    # The preview environment holds only the Static Web App deployment token. Pull request code
-    # gets no Azure or Cloudflare credentials.
-    environment: preview
-    permissions:
-      contents: read
-      pull-requests: write # comment the preview URL on the PR
-    env:
-      APP_DIR: "dist"
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event.action != 'closed'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -43,6 +34,48 @@ jobs:
         env:
           PUBLIC_SHOW_DRAFTS: "true"
         run: pnpm build
+      - name: Upload the built site
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          include-hidden-files: true # dist/.well-known
+          retention-days: 7
+      # After the upload, so the preview is deployed even if this fails. Uses the Microsoft Edge on the runner.
+      - name: Check accessibility
+        run: pnpm test:a11y
+
+  deploy:
+    # The ruleset for main requires a check with this name.
+    name: "Build website and deploy preview environment"
+    needs:
+      - build
+    # always(), because GitHub counts a skipped required check as passed. This job has to run and fail when
+    # the build fails.
+    if: always() && github.event.action != 'closed'
+    # x64: the Static Web Apps CLI has no arm64 build (Azure/static-web-apps-cli#987).
+    runs-on: ubuntu-26.04
+    # The preview environment holds only the Static Web App deployment token, which also works for
+    # production. Don't install or run the site's dependencies in this job.
+    environment: preview
+    permissions:
+      contents: read
+      pull-requests: write # comment the preview URL on the PR
+    env:
+      APP_DIR: "dist"
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Fails if the site didn't build, because there is no artifact then.
+      - name: Download the built site
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: dist
       # Pinned in tools/swa-cli. Install scripts stay off: the only package that has one is keytar, an
       # optional credential store the token-based deploy never loads.
       - name: Install the Static Web Apps CLI
@@ -79,9 +112,12 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
-      # Last, so a failed check still leaves a preview to look at. Uses the Microsoft Edge on the runner.
-      - name: Check accessibility
-        run: pnpm test:a11y
+      # Last, so a failed accessibility check still leaves a preview to look at.
+      - name: Fail if the build job failed
+        if: needs.build.result != 'success'
+        run: |
+          echo "::error::The build job did not succeed. See its log, most likely the accessibility check."
+          exit 1
 
   close_pull_request_job:
     name: Close Pull Request Job

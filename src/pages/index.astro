@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import { Code } from 'astro:components';
+import { getCollection } from 'astro:content';
+import portrait from '../assets/thorsten-sauter.jpg';
+import PostList from '../components/PostList.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import Base from '../layouts/Base.astro';
+import { breakAtDots } from '../lib/text';
+import { getPosts } from '../lib/posts';
+
+const [featured, ...projects] = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getPosts()).slice(0, 3);
+
+const snippet = `builder.Services
+    .AddAuthentication(scheme)
+    .AddCookie()
+    .AddDeviceBoundSession(scheme);`;
+---
+
+<Base>
+  <div class="flex flex-col-reverse gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
+    <div>
+      <h1 class="text-4xl leading-[1.1] font-semibold text-balance sm:text-5xl sm:leading-[1.1]">
+        Hi, I'm Thorsten. I build .NET software and the infrastructure it runs on.
+      </h1>
+      <p class="mt-5 text-lg text-pretty text-muted">
+        I'm a software engineer, currently working on customer projects in finance. In my own time I maintain open source libraries, GitHub
+        Actions and Terraform modules.
+      </p>
+      <div class="mt-4"><SocialLinks /></div>
+    </div>
+    <Image
+      src={portrait}
+      alt="Portrait of Thorsten Sauter"
+      width={208}
+      densities={[1, 2]}
+      loading="eager"
+      class="size-32 shrink-0 rounded-2xl sm:size-52"
+    />
+  </div>
+
+  <section class="mt-16 sm:mt-20" aria-labelledby="projects-heading">
+    <h2 id="projects-heading" class="text-2xl font-semibold">Projects</h2>
+    <div class="mt-5 grid gap-6 rounded-2xl bg-accent/8 p-6 sm:p-8 md:grid-cols-2 md:items-center dark:bg-accent/10">
+      <div class="min-w-0">
+        <h3 class="text-xl font-semibold wrap-anywhere">
+          <a href={`/projects#${featured.id}`} class="hover:text-accent" set:html={breakAtDots(featured.data.title)} />
+        </h3>
+        <p class="mt-2">{featured.data.summary}</p>
+        <p class="mt-4"><a href={`/projects#${featured.id}`} class="link">About the project</a></p>
+      </div>
+      <Code
+        code={snippet}
+        lang="csharp"
+        themes={{ light: 'github-light', dark: 'github-dark' }}
+        class="min-w-0 rounded-lg p-4 text-[0.8125rem] leading-6"
+      />
+    </div>
+    <ul class="mt-8 grid gap-8 sm:grid-cols-3">
+      {
+        projects.map(({ id, data }) => (
+          <li>
+            <h3 class="text-lg leading-6 font-semibold">
+              <a href={`/projects#${id}`} class="hover:text-accent">{data.title}</a>
+            </h3>
+            <p class="mt-2 text-muted">{data.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="mt-16 sm:mt-20" aria-labelledby="posts-heading">
+        <h2 id="posts-heading" class="mb-5 text-2xl font-semibold">Latest posts</h2>
+        <PostList posts={posts} dates={false} />
+        <p class="mt-4"><a href="/blog" class="link">All posts</a></p>
+      </section>
+    )
+  }
+</Base>

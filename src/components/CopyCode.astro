@@ -1,0 +1,34 @@
+<p id="copy-status" role="status" class="sr-only"></p>
+
+<script>
+  // The buttons come from src/lib/code-block.ts and stay hidden without JavaScript.
+  const status = document.getElementById('copy-status')!;
+
+  for (const block of document.querySelectorAll('[data-code-block]')) {
+    const button = block.querySelector('button')!;
+    const label = button.querySelector('span')!;
+    let reset: number | undefined;
+
+    const show = (text: string, message: string, copied: boolean) => {
+      button.toggleAttribute('data-copied', copied);
+      label.textContent = text;
+      status.textContent = message;
+      clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        button.removeAttribute('data-copied');
+        label.textContent = 'Copy';
+        status.textContent = '';
+      }, 2000);
+    };
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(block.querySelector('code')!.textContent!.trimEnd());
+        show('Copied', 'Code copied', true);
+      } catch {
+        show('Failed', 'The code could not be copied', false);
+      }
+    });
+  }
+</script>

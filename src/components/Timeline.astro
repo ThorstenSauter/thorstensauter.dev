@@ -1,0 +1,49 @@
+---
+const jobs = [
+  {
+    period: '2025 to now',
+    role: 'Software Engineer',
+    company: 'adesso SE',
+    text: 'Primarily .NET, currently on customer projects in finance.',
+  },
+  {
+    period: '2022 to 2025',
+    role: 'Software Developer',
+    company: 'CleanControlling',
+    text: 'A mix of software development and IT administration: internal applications, integrations between business systems, moving paper-based processes to digital ones, and running the IT behind it all.',
+  },
+  {
+    period: '2020 to 2022',
+    role: 'Apprentice in application development',
+    company: 'CleanControlling',
+    text: 'Worked as both a system administrator and a software developer while training as a <span lang="de">Fachinformatiker für Anwendungsentwicklung</span>, looking after servers, networks and Microsoft 365.',
+  },
+  {
+    period: '2020',
+    role: 'IT Student',
+    company: 'CleanControlling',
+    text: 'Six months in the IT team before the apprenticeship.',
+  },
+];
+---
+
+<ol class="ml-1.5 border-l-2 border-line">
+  {
+    jobs.map(({ period, role, company, text }, index) => (
+      <li class="relative pb-8 pl-7 last:pb-0">
+        <span
+          class:list={[
+            'absolute top-1.5 -left-[7px] size-3 rounded-full border-2 border-accent',
+            index === 0 ? 'bg-accent' : 'bg-paper',
+          ]}
+          aria-hidden="true"
+        />
+        <h3 class="font-display text-lg leading-6 font-semibold">
+          {role}, {company}
+        </h3>
+        <p class="mt-1 text-sm text-muted">{period}</p>
+        <p class="mt-2 max-w-prose" set:html={text} />
+      </li>
+    ))
+  }
+</ol>

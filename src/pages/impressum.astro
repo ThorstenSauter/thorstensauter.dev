@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { legal, showDrafts, site } from '../lib/site';
+
+const missing = Object.entries(legal).filter(([, value]) => !value).map(([key]) => key);
+if (missing.length > 0 && !showDrafts) {
+  throw new Error(`The Impressum is incomplete. Set these values in src/lib/site.ts: ${missing.join(', ')}`);
+}
+---
+
+<Base title="Impressum" description="Legal notice for thorstensauter.dev." noindex>
+  <h1 class="text-4xl font-semibold">Impressum</h1>
+  <div class="prose prose-site mt-6">
+    <h2>Information according to § 5 DDG</h2>
+    <address class="not-italic">
+      {site.name}<br />
+      {legal.street || '[Street and number]'}<br />
+      {legal.city || '[Postcode and city]'}<br />
+      Germany
+    </address>
+    <h2>Contact</h2>
+    <p>Email: {legal.email ? <a href={`mailto:${legal.email}`}>{legal.email}</a> : '[Email address]'}</p>
+    <h2>Responsible for the content according to § 18 (2) MStV</h2>
+    <p>{site.name}, address as above</p>
+  </div>
+</Base>

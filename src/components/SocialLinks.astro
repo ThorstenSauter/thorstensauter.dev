@@ -1,0 +1,24 @@
+---
+import GitHub from '../icons/brand-github.svg';
+import LinkedIn from '../icons/brand-linkedin.svg';
+import Rss from '../icons/rss.svg';
+import { site } from '../lib/site';
+
+const links = [
+  { href: site.github, label: 'GitHub', Icon: GitHub },
+  { href: site.linkedin, label: 'LinkedIn', Icon: LinkedIn },
+  { href: '/rss.xml', label: 'RSS feed', Icon: Rss },
+];
+---
+
+<ul class="-ml-2.5 flex">
+  {
+    links.map(({ href, label, Icon }) => (
+      <li>
+        <a href={href} aria-label={label} title={label} class="block p-2.5 text-muted hover:text-accent">
+          <Icon width={24} height={24} aria-hidden="true" />
+        </a>
+      </li>
+    ))
+  }
+</ul>

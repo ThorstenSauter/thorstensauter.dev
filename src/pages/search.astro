@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Search" description="Search posts and projects on thorstensauter.dev." noindex>
+  <h1 class="text-4xl font-semibold">Search</h1>
+  <label for="query" class="mt-6 block text-muted">Search posts and projects</label>
+  <input
+    id="query"
+    type="search"
+    autocomplete="off"
+    class="mt-2 w-full rounded border border-line bg-transparent px-4 py-3 focus-visible:outline-offset-0"
+  />
+  <p id="status" role="status" class="mt-4 text-muted"></p>
+  <ul id="results" class="mt-2 divide-y divide-line"></ul>
+</Base>
+
+<script>
+  interface Result {
+    url: string;
+    excerpt: string;
+    meta: { title: string };
+  }
+  interface Pagefind {
+    debouncedSearch(query: string): Promise<{ results: { data(): Promise<Result> }[] } | null>;
+  }
+
+  const input = document.querySelector<HTMLInputElement>('#query')!;
+  const status = document.querySelector('#status')!;
+  const list = document.querySelector('#results')!;
+  const indexUrl = '/pagefind/pagefind.js';
+  let pagefind: Promise<Pagefind> | undefined;
+
+  async function search() {
+    const query = input.value.trim();
+    history.replaceState(null, '', query ? `?q=${encodeURIComponent(query)}` : location.pathname);
+    if (!query) {
+      status.textContent = '';
+      list.replaceChildren();
+      return;
+    }
+    try {
+      pagefind ??= import(/* @vite-ignore */ indexUrl);
+      const found = await (await pagefind).debouncedSearch(query);
+      if (!found) return; // A newer search replaced this one.
+      const results = await Promise.all(found.results.slice(0, 20).map((result) => result.data()));
+      if (input.value.trim() !== query) return;
+      const total = found.results.length;
+      if (total === 0) status.textContent = `Nothing found for "${query}".`;
+      else if (total > results.length) status.textContent = `The first ${results.length} of ${total} results`;
+      else status.textContent = total === 1 ? '1 result' : `${total} results`;
+      list.replaceChildren(
+        ...results.map(({ url, excerpt, meta }) => {
+          const item = document.createElement('li');
+          item.className = 'py-5';
+          const link = document.createElement('a');
+          link.href = url.replace(/(?<=.)\/$/, '');
+          link.className = 'text-lg font-semibold hover:text-accent';
+          link.textContent = meta.title;
+          const text = document.createElement('p');
+          text.className = 'mt-1 text-muted';
+          text.innerHTML = excerpt; // Built by Pagefind from this site's own pages, escaped except for <mark>.
+          item.append(link, text);
+          return item;
+        }),
+      );
+    } catch {
+      pagefind = undefined;
+      status.textContent = import.meta.env.DEV
+        ? 'The search index only exists after a build. Run "pnpm build" and "pnpm preview" to try search.'
+        : 'Search could not be loaded. Reload the page to try again.';
+    }
+  }
+
+  input.addEventListener('input', search);
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) search();
+</script>

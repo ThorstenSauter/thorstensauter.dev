@@ -1,0 +1,96 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth === 3);
+const link = 'block py-1 text-muted hover:text-accent';
+---
+
+{
+  headings.length > 2 && (
+    <div data-pagefind-ignore class="xl:absolute xl:top-0 xl:left-full xl:h-full xl:w-56 xl:pl-10">
+      {/* Folded above the text on small screens, next to it on wide ones. */}
+      <details class="mt-8 rounded-md border border-line px-4 py-2 xl:hidden">
+        <summary class="cursor-pointer py-1 font-semibold">On this page</summary>
+        <ul class="pb-1">
+          {headings.map(({ depth, slug, text }) => (
+            <li class:list={[depth === 3 && 'pl-4']}>
+              <a href={`#${slug}`} class={link}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <nav id="toc" aria-label="On this page" class="sticky top-8 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto text-sm xl:block">
+        <p class="font-semibold">On this page</p>
+        <ul class="mt-2 border-l border-line">
+          {headings.map(({ depth, slug, text }) => (
+            <li>
+              <a
+                href={`#${slug}`}
+                class:list={[
+                  link,
+                  '-ml-px border-l-2 border-transparent aria-[current]:border-accent aria-[current]:text-accent',
+                  depth === 3 ? 'pl-7' : 'pl-3',
+                ]}
+              >
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}
+
+<script>
+  // Marks the section being read in the list next to the text.
+  const toc = document.getElementById('toc');
+  const sections = [...(toc?.querySelectorAll('a') ?? [])].map((link) => ({
+    link,
+    heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+  }));
+
+  function update() {
+    if (!toc?.offsetParent) return; // Hidden on small screens.
+    const { scrollY, innerHeight } = window;
+    let current = sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= 48);
+    // The last sections can be too short to reach the top of the window.
+    if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+      const visible = sections.filter(({ heading }) => {
+        const { top } = heading.getBoundingClientRect();
+        return top >= 0 && top < innerHeight;
+      });
+      current = visible.find(({ link }) => link.hash === location.hash) ?? visible.at(-1) ?? current;
+    }
+    if (current?.link.hasAttribute('aria-current')) return;
+    for (const { link } of sections) link.removeAttribute('aria-current');
+    if (!current) return;
+    current.link.setAttribute('aria-current', 'true');
+
+    // Keeps the marked entry in view when the list itself scrolls.
+    const list = toc.getBoundingClientRect();
+    const entry = current.link.getBoundingClientRect();
+    if (entry.top < list.top) toc.scrollTop -= list.top - entry.top;
+    else if (entry.bottom > list.bottom) toc.scrollTop += entry.bottom - list.bottom;
+  }
+
+  if (toc) {
+    let pending = false;
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        update();
+      });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    addEventListener('hashchange', schedule);
+    update();
+  }
+</script>

@@ -1,0 +1,34 @@
+---
+import Timeline from '../components/Timeline.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+---
+
+<Base ogImage="about" title="About" description="About Thorsten Sauter, a software engineer working mainly with .NET.">
+  <div data-pagefind-body>
+    <h1 class="text-4xl font-semibold">About</h1>
+    <p class="mt-5 max-w-xl text-lg text-pretty">
+      I'm Thorsten, a software engineer from Tuttlingen in southern Germany. I work primarily in .NET, and I like to look
+      after what I build all the way down: the infrastructure it runs on, the pipelines that deploy it and the security
+      around it.
+    </p>
+    <p class="mt-4 max-w-xl text-lg text-pretty">
+      I started out doing system administration and software development side by side, and that still shapes how I work.
+    </p>
+
+    <h2 class="mt-14 mb-6 text-2xl font-semibold">Career</h2>
+    <Timeline />
+
+    <div class="prose prose-site mt-14">
+      <h2>Outside of work</h2>
+      <p>
+        I maintain open source .NET libraries, reusable GitHub Actions and Terraform modules. I also look after a few
+        small websites, including the one for the Eine-Welt-Laden in Villingen. You can read more on the{' '}
+        <a href="/projects">projects page</a>, and my code is on <a href={site.github}>GitHub</a>.
+      </p>
+      <p>
+        My full career history can be found on <a href={site.linkedin}>LinkedIn</a>.
+      </p>
+    </div>
+  </div>
+</Base>

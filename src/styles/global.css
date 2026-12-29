@@ -1,0 +1,92 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/bricolage-grotesque';
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f9fafc;
+  --ink: #161a24;
+  --muted: #555d70;
+  --line: #dce0e8;
+  --accent: #2347d9;
+  --code: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: #11141c;
+  --ink: #e7eaf2;
+  --muted: #9ba3b5;
+  --line: #2a3040;
+  --accent: #9db4ff;
+  --code: #181c27;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-accent;
+  }
+}
+
+@utility link {
+  @apply text-accent underline decoration-1 underline-offset-4 hover:decoration-2;
+}
+
+@utility prose-site {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-code: var(--ink);
+  --tw-prose-quotes: var(--muted);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-hr: var(--line);
+}
+
+.astro-code {
+  border: 1px solid var(--line);
+  background-color: var(--code) !important;
+}
+
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+.prose-site :is(h2, h3) {
+  @apply scroll-mt-6;
+}
+
+.prose-site :not(pre) > code {
+  @apply rounded bg-line/60 px-1.5 py-0.5 font-normal;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}

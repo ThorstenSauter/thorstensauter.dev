@@ -21,7 +21,7 @@ jobs:
       contents: read
       pull-requests: write # comment the preview URL on the PR
     env:
-      APP_DIR: "src"
+      APP_DIR: "dist"
       PR_NUMBER: ${{ github.event.pull_request.number }}
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     steps:
@@ -29,6 +29,20 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # Previews include drafts and are marked noindex. They also build without the Impressum details.
+      - name: Build the site
+        env:
+          PUBLIC_SHOW_DRAFTS: "true"
+        run: pnpm build
       # Pinned in tools/swa-cli. Install scripts stay off: the only package that has one is keytar, an
       # optional credential store the token-based deploy never loads.
       - name: Install the Static Web Apps CLI
@@ -65,6 +79,9 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+      # Last, so a failed check still leaves a preview to look at. Uses the Microsoft Edge on the runner.
+      - name: Check accessibility
+        run: pnpm test:a11y
 
   close_pull_request_job:
     name: Close Pull Request Job

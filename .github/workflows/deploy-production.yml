@@ -1,4 +1,4 @@
-name: Deploy to production environment
+name: Apply production infrastructure
 
 on:
   release:
@@ -42,54 +42,7 @@ jobs:
           container: ${{ vars.TF_BACKEND_STATE_CONTAINER_NAME }}
           state-file: ${{ vars.TF_BACKEND_STATE_FILE_NAME }}
 
-  deploy:
-    name: Deploy to production Azure Static Web App
-    needs:
-      - apply-production
-    # x64: the Static Web Apps CLI has no arm64 build (Azure/static-web-apps-cli#987).
-    runs-on: ubuntu-26.04
-    environment: production
-    env:
-      APP_DIR: "src"
-      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-      ARM_USE_AZUREAD: true
-      ARM_USE_OIDC: true
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-      - name: Terraform init
-        uses: ThorstenSauter/terraform-actions/init@v1.9.2
-        with:
-          infra-directory: ${{ vars.TF_WORKING_DIRECTORY }}
-          resource-group: ${{ vars.TF_BACKEND_RESOURCE_GROUP_NAME }}
-          storage-account: ${{ vars.TF_BACKEND_STORAGE_ACCOUNT_NAME }}
-          container: ${{ vars.TF_BACKEND_STATE_CONTAINER_NAME }}
-          state-file: ${{ vars.TF_BACKEND_STATE_FILE_NAME }}
-      - name: Terraform apply refresh only
-        working-directory: ${{ vars.TF_WORKING_DIRECTORY }}
-        run: terraform apply -refresh-only -auto-approve -input=false -lock-timeout=10m
-      - name: Retrieve deployment token
-        id: token-retrieval
-        working-directory: ${{ vars.TF_WORKING_DIRECTORY }}
-        run: |
-          token=$(terraform output -raw deployment_token)
-          echo "::add-mask::$token"
-          echo "deployment-token=$token" >> "$GITHUB_OUTPUT"
-      # Pinned in tools/swa-cli. Install scripts stay off: the only package that has one is keytar, an
-      # optional credential store the token-based deploy never loads.
-      - name: Install the Static Web Apps CLI
-        run: npm ci --prefix tools/swa-cli --ignore-scripts --no-audit --no-fund
-      # Without --swa-config-location, the CLI searches the whole repository and may pick the other site's
-      # staticwebapp.config.json.
-      - name: Deploy to Azure Static Web Apps
-        env:
-          SWA_CLI_DEPLOYMENT_TOKEN: ${{ steps.token-retrieval.outputs.deployment-token }}
-        run: npm exec --prefix tools/swa-cli --no -- swa deploy "$APP_DIR" --swa-config-location "$APP_DIR" --env production
-
-  # Only the redirect from thorstensauter.com. The job above deploys the website itself.
+  # Only the redirect from thorstensauter.com. The website itself is deployed by deploy-site.yml.
   deploy-redirect:
     name: Deploy the thorstensauter.com redirect
     needs:
@@ -121,7 +74,7 @@ jobs:
           token=$(terraform output -raw redirect_deployment_token)
           echo "::add-mask::$token"
           echo "deployment-token=$token" >> "$GITHUB_OUTPUT"
-      # Pinned in tools/swa-cli, without install scripts (see above).
+      # Pinned in tools/swa-cli, without install scripts (see deploy-site.yml).
       - name: Install the Static Web Apps CLI
         run: npm ci --prefix tools/swa-cli --ignore-scripts --no-audit --no-fund
       - name: Deploy to Azure Static Web Apps

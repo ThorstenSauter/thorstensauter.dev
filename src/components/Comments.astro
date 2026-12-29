@@ -1,0 +1,53 @@
+---
+import { giscus } from '../lib/site';
+---
+
+{
+  giscus.categoryId && (
+    <section class="mt-16 border-t border-line pt-8" aria-labelledby="comments-heading">
+      <h2 id="comments-heading" tabindex="-1" class="text-xl font-semibold">Comments</h2>
+      <div id="comments" class="mt-4" data-config={JSON.stringify(giscus)}>
+        <p class="text-muted">
+          Comments are stored in GitHub Discussions. Loading them connects your browser to giscus.app and GitHub (see{' '}
+          <a href="/privacy" class="link">privacy</a>).
+        </p>
+        <button type="button" class="mt-4 cursor-pointer rounded border border-accent px-4 py-2 text-accent">
+          Load comments
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const container = document.getElementById('comments');
+  const theme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+
+  // Nothing is requested from giscus.app until the reader asks for it.
+  container?.querySelector('button')?.addEventListener('click', () => {
+    const config = JSON.parse(container.dataset.config!);
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.assign(script.dataset, {
+      ...config,
+      mapping: 'pathname',
+      strict: '1',
+      reactionsEnabled: '1',
+      emitMetadata: '0',
+      inputPosition: 'top',
+      theme: theme(),
+      lang: 'en',
+    });
+    container.replaceChildren(script);
+    // The button is gone now. Without this, keyboard users would start again at the top of the page.
+    document.getElementById('comments-heading')?.focus();
+  });
+
+  document.addEventListener('theme-change', () => {
+    document
+      .querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+      ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+  });
+</script>

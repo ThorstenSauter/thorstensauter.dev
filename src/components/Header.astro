@@ -1,0 +1,51 @@
+---
+import Moon from '../icons/moon.svg';
+import Sun from '../icons/sun.svg';
+import { site } from '../lib/site';
+
+const nav = [
+  { href: '/projects', label: 'Projects' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/about', label: 'About' },
+  { href: '/search', label: 'Search' },
+];
+const isCurrent = (href: string) => Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`);
+---
+
+<header class="border-b border-line">
+  <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4">
+    <a href="/" class="font-display text-lg font-semibold">{site.name}</a>
+    <nav aria-label="Main" class="flex flex-wrap items-center gap-x-5 gap-y-1">
+      {
+        nav.map(({ href, label }) => (
+          <a
+            href={href}
+            aria-current={isCurrent(href) ? 'page' : undefined}
+            class="py-1 text-muted hover:text-ink aria-[current]:text-accent"
+          >
+            {label}
+          </a>
+        ))
+      }
+      <button
+        id="theme-toggle"
+        type="button"
+        title="Switch theme"
+        class="-m-2.5 cursor-pointer p-2.5 text-muted hover:text-ink"
+      >
+        <Moon width={24} height={24} class="dark:hidden" aria-hidden="true" />
+        <Sun width={24} height={24} class="hidden dark:block" aria-hidden="true" />
+        <span class="sr-only dark:hidden">Switch to dark theme</span>
+        <span class="sr-only hidden dark:block">Switch to light theme</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+    document.dispatchEvent(new CustomEvent('theme-change'));
+  });
+</script>

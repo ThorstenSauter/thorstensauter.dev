@@ -5,5 +5,8 @@
       "redirect": "https://thorstensauter.dev",
       "statusCode": 301
     }
-  ]
+  ],
+  "globalHeaders": {
+    "Strict-Transport-Security": "max-age=31536000"
+  }
 }

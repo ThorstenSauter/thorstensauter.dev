@@ -58,6 +58,7 @@ export const codeBlock: ShikiTransformer = {
             tagName: 'div',
             properties: {
               class: 'flex h-9 items-center justify-between border-b border-line pl-4 text-sm text-muted',
+              'data-code-bar': '',
               'data-pagefind-ignore': '',
             },
             children: [

@@ -1,5 +1,6 @@
 ---
 title: Why a schemaless database still needs migrations
+searchTitle: Azure Cosmos DB migrations in .NET
 description: Azure Cosmos DB accepts documents of any shape, but my queries didn't. How a small migration runner became an open source library that works like dotnet ef.
 published: 2026-12-29
 tags: [dotnet, azure, cosmos-db, open-source, weltladen]

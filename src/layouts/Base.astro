@@ -8,6 +8,8 @@ import { showDrafts, site } from '../lib/site';
 
 interface Props {
   title?: string;
+  /** Used instead of the title in the title element only. */
+  searchTitle?: string;
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
@@ -17,8 +19,8 @@ interface Props {
   updated?: Date;
 }
 
-const { title, description = site.description, type = 'website', noindex = false, ogImage = 'index', published, updated } = Astro.props;
-const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, software developer`;
+const { title, searchTitle = title, description = site.description, type = 'website', noindex = false, ogImage = 'index', published, updated } = Astro.props;
+const pageTitle = searchTitle ? `${searchTitle} | ${site.name}` : `${site.name}, software engineer`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(`/og/${ogImage}.png`, Astro.site);
 

@@ -12,7 +12,6 @@ const forFeed = (html: string, url: URL) =>
   html
     .replace(/^<!doctype html>/i, '')
     .replace(/<div\b[^>]*\sdata-code-bar\b[^>]*>.*?<\/div>/gs, '')
-    .replace(/<(script|style)\b.*?<\/\1>/gs, '')
     // Matches whole tags, because the text of a code sample can look like an attribute.
     .replace(/<[a-z][^\s>]*(?:\s+[^\s=>]+(?:="[^"]*")?)*\s*\/?>/g, (tag) =>
       tag

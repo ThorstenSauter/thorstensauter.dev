@@ -9,8 +9,8 @@ const hashes = new Set();
 for (const file of readdirSync('dist', { recursive: true })) {
   if (!file.endsWith('.html')) continue;
   const html = readFileSync(`dist/${file}`, 'utf8').replaceAll('\r\n', '\n');
-  for (const [, attributes, code] of html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs)) {
-    if (/\ssrc=|application\/ld\+json/.test(attributes)) continue;
+  for (const [, attributes, code] of html.matchAll(/<script\b([^>]*)>(.*?)<\/script\b[^>]*>/gis)) {
+    if (/\ssrc=|application\/ld\+json/i.test(attributes)) continue;
     hashes.add(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
   }
 }

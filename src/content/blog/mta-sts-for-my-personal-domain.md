@@ -1,5 +1,6 @@
 ---
 title: MTA-STS for my personal domain
+searchTitle: MTA-STS and SMTP DANE with Exchange Online
 description: How MTA-STS protects email on its way to my domain, how I host and monitor it, and what changed when I added inbound SMTP DANE with Exchange Online.
 published: 2026-12-29
 tags: [email-security, azure, terraform, github-actions]

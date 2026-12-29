@@ -1,6 +1,6 @@
 export const site = {
   name: 'Thorsten Sauter',
-  description: 'Thorsten Sauter is a software developer working mainly with .NET. Projects and notes on .NET, Azure and automation.',
+  description: 'Thorsten Sauter is a software engineer working mainly with .NET. Projects and notes on .NET, Azure and automation.',
   github: 'https://github.com/ThorstenSauter',
   linkedin: 'https://www.linkedin.com/in/thorsten-sauter/',
 };

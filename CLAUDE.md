@@ -22,6 +22,7 @@ Personal website for thorstensauter.dev: a static Astro site (TypeScript, Tailwi
 ## Site behaviour
 
 - Posts with `draft: true` show up in `pnpm dev` and in PR previews (`PUBLIC_SHOW_DRAFTS=true`), never in production.
+- A post's optional `searchTitle` replaces its `title` in the `<title>` element only, for titles that lack the terms people search for.
 - A production build fails while `legal` in `src/lib/site.ts` is incomplete, because the site needs a German Impressum. Don't remove that check.
 - Comments (giscus, stored in the "Blog comments" discussion category) load only when the reader asks, which the privacy page relies on. Update `src/pages/privacy.astro` when adding anything that contacts a third party or stores data.
 - Link preview images are drawn at build time by `src/lib/og.ts` (Satori and Sharp). Every post gets one; a new page needs an entry in `src/pages/og/[...path].png.ts` and `ogImage` on `Base`, or it uses the homepage image.

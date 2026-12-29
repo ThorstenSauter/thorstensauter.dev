@@ -1,5 +1,6 @@
 ---
 title: Binding sessions to a device with ASP.NET Core and Entra External ID
+searchTitle: Device Bound Session Credentials in ASP.NET Core
 description: Device Bound Session Credentials make a stolen cookie useless on another device. Three problems I ran into when I added them to a real application.
 published: 2026-12-28
 tags: [dotnet, aspnetcore, security, entra-id, weltladen]

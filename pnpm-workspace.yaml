@@ -1,0 +1,8 @@
+# Security fixes that the latest svgo (used by Astro) and @tailwindcss/typography don't allow yet. Remove an entry
+# once its parent package asks for a patched version itself.
+overrides:
+  # css-select 7 is the first version made for css-what 8 and domutils 4.
+  css-select: 7.0.0
+  css-what: 8.1.0
+  domutils: 4.1.2
+  postcss-selector-parser: 6.1.6

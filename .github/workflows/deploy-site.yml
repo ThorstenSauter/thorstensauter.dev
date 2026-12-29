@@ -9,6 +9,7 @@ on:
       - astro.config.mjs
       - package.json
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - public/**
       - src/**
       - tools/check-links.mjs
